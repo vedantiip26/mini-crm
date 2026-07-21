@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniCRM - Enterprise Sales Platform</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --font-sans: 'Inter', sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            
+            /* ── Default Light & Pastel Aesthetic Palette ── */
+            --bg-app: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --border-card: #e2e8f0;
+            --bg-input: #f8fafc;
+            --border-input: #cbd5e1;
+            
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.1);
+            
+            --sidebar-width: 270px;
+            --shadow-card: 0 10px 25px -5px rgba(148, 163, 184, 0.12), 0 8px 10px -6px rgba(148, 163, 184, 0.08);
+            --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.12);
+            --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        [data-theme="dark"] {
+            /* High-End Obsidian Dark Mode Aesthetic */
+            --bg-app: #09090b;
+            --bg-sidebar: #0c0c0f;
+            --bg-card: #121215;
+            --border-card: rgba(255, 255, 255, 0.08);
+            --bg-input: #18181b;
+            --border-input: rgba(255, 255, 255, 0.12);
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.2);
+            
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.1);
+            
+            --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-app);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.4s, color 0.4s;
+            /* Gentle ambient pastel background gradient mesh */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(237, 233, 254, 0.6) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.6) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(252, 231, 243, 0.5) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(254, 243, 199, 0.4) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        [data-theme="dark"] body {
+            background-image: none;
+        }
+
+        /* ── Layout ── */
+        .app {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            padding: 32px 0 24px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-card);
+            transition: var(--transition);
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(148, 163, 184, 0.05);
+        }
+
+        .sidebar-brand {
+            padding: 0 24px 28px;
+            border-bottom: 1px solid var(--border-card);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sidebar-brand-icon {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .sidebar-brand h1 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            background: linear-gradient(to right, #1e293b, #475569);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="dark"] .sidebar-brand h1 {
+            background: linear-gradient(to right, #ffffff, #d4d4d8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-brand p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .nav-group {
+            flex: 1;
+            padding: 0 14px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            font-weight: 500;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover {
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--accent-primary);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%);
+            color: var(--accent-primary);
+            font-weight: 700;
+            box-shadow: inset 4px 0 0 0 var(--accent-primary);
+        }
+
+        .nav-item .icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .nav-item.active .icon {
+            color: var(--accent-primary);
+        }
+
+        /* Theme Switch Box */
+        .theme-toggle-box {
+            padding: 18px 24px;
+            border-top: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .theme-toggle-box span {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            transition: .4s;
+            border-radius: 50%;
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: #6366f1;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .slider-icons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            color: #64748b;
+            font-size: 0.7rem;
+            pointer-events: none;
+        }
+
+        /* ── Main Container ── */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 44px 48px;
+            transition: var(--transition);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* ── Page Header ── */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-family: var(--font-display);
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .page-header p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ── Soft Pastel Elevated Cards ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 32px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 35px -5px rgba(148, 163, 184, 0.18), 0 0 20px rgba(99, 102, 241, 0.08);
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        /* ── Pastel Stat Cards Grid ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Pastel Tints for Stat Cards */
+        .stat-card:nth-child(1) {
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.7) 0%, #ffffff 100%);
+        }
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, rgba(236, 253, 245, 0.7) 0%, #ffffff 100%);
+        }
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, rgba(253, 242, 248, 0.7) 0%, #ffffff 100%);
+        }
+
+        [data-theme="dark"] .stat-card {
+            background: var(--bg-card) !important;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -10px rgba(148, 163, 184, 0.22);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-card-content {
+            z-index: 2;
+        }
+
+        .stat-card .label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .stat-card .value {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 8px;
+            letter-spacing: -0.03em;
+        }
+
+        .stat-card .sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:nth-child(1) .stat-card-icon {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+        .stat-card:nth-child(2) .stat-card-icon {
+            background: #d1fae5;
+            color: #047857;
+        }
+        .stat-card:nth-child(3) .stat-card-icon {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .stat-card:hover .stat-card-icon {
+            transform: scale(1.08) rotate(4deg);
+        }
+
+        /* ── Tables ── */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 14px 18px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-card);
+        }
+
+        td {
+            padding: 16px 18px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-card);
+            color: var(--text-primary);
+            vertical-align: middle;
+            transition: var(--transition);
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(248, 250, 252, 0.5);
+        }
+
+        [data-theme="dark"] tr:nth-child(even) td {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        /* ── Customer Pastel Grid ── */
+        .customer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .customer-item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 210px;
+        }
+
+        .customer-item-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 15px 30px -5px rgba(148, 163, 184, 0.2);
+        }
+
+        .customer-item-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .customer-item-card .avatar-col {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .customer-item-card .avatar-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .customer-item-card .name-box h3 {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .customer-item-card .name-box p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .customer-item-middle {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .customer-item-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .customer-item-info i {
+            color: var(--text-muted);
+            width: 14px;
+            height: 14px;
+        }
+
+        .customer-item-bottom {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid var(--border-card);
+            padding-top: 16px;
+        }
+
+        /* ── Soft Pastel Stage Badges ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-prospect {
+            background: #f3e8ff;
+            color: #6b21a8;
+            border-color: #e9d5ff;
+        }
+
+        .badge-proposal {
+            background: #ffedd5;
+            color: #c2410c;
+            border-color: #fed7aa;
+        }
+
+        .badge-negotiation {
+            background: #fce7f3;
+            color: #be185d;
+            border-color: #fbcfe8;
+        }
+
+        .badge-won {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .badge-lost {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        /* ── Pastel Funnel Visualizer ── */
+        .funnel-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .funnel-stage {
+            display: flex;
+            align-items: center;
+            height: 50px;
+            border-radius: 10px;
+            position: relative;
+            padding: 0 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-card);
+            background: #ffffff;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .funnel-stage {
+            background: transparent;
+        }
+
+        .funnel-stage-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 1;
+            border-radius: 10px;
+            opacity: 0.25;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .funnel-stage-bg.stage-prospect { background: linear-gradient(90deg, #a855f7, #c084fc); }
+        .funnel-stage-bg.stage-proposal { background: linear-gradient(90deg, #fb923c, #fdba74); }
+        .funnel-stage-bg.stage-negotiation { background: linear-gradient(90deg, #f472b6, #fbcfe8); }
+        .funnel-stage-bg.stage-won { background: linear-gradient(90deg, #34d399, #6ee7b7); opacity: 0.3; }
+        .funnel-stage-bg.stage-lost { background: linear-gradient(90deg, #f87171, #fca5a5); opacity: 0.2; }
+
+        .funnel-stage-text {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .funnel-pill {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ── Pipeline Progress Meter ── */
+        .pipeline-progress-bg {
+            width: 100%;
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 6px;
+            position: relative;
+        }
+
+        .pipeline-progress-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pipeline-progress-bar.bar-prospect { background: linear-gradient(90deg, #a855f7, #c084fc); }
+        .pipeline-progress-bar.bar-proposal { background: linear-gradient(90deg, #fb923c, #fdba74); }
+        .pipeline-progress-bar.bar-negotiation { background: linear-gradient(90deg, #f472b6, #fbcfe8); }
+        .pipeline-progress-bar.bar-closed-won { background: linear-gradient(90deg, #10b981, #34d399); }
+        .pipeline-progress-bar.bar-closed-lost { background: linear-gradient(90deg, #f87171, #fca5a5); }
+
+        .value-badge {
+            background: #e0e7ff;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+        }
+
+        /* ── Timeline Feed ── */
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+            margin: 10px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 9px;
+            width: 2px;
+            height: calc(100% - 12px);
+            background: #e2e8f0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -28px;
+            top: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+            z-index: 2;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+        }
+
+        .timeline-content {
+            background: #f8fafc;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 14px 18px;
+            transition: var(--transition);
+        }
+
+        .timeline-content:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            background: #ffffff;
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px rgba(148, 163, 184, 0.1);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .timeline-desc {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* ── Pastel Kanban Stage Board ── */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+            align-items: start;
+        }
+
+        .kanban-column {
+            background: #f8fafc;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 16px;
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] .kanban-column {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .kanban-column.drag-over {
+            background: #e0e7ff;
+            border-color: var(--accent-primary);
+        }
+
+        .kanban-column-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 4px 4px 12px;
+            border-bottom: 2px solid var(--border-card);
+            margin-bottom: 4px;
+        }
+
+        .kanban-column-title {
+            font-family: var(--font-display);
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kanban-column-stats {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .kanban-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 450px;
+        }
+
+        .kanban-card {
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 16px;
+            cursor: grab;
+            transition: var(--transition);
+            position: relative;
+            box-shadow: 0 4px 12px rgba(148, 163, 184, 0.1);
+        }
+
+        [data-theme="dark"] .kanban-card {
+            background: #18181b;
+        }
+
+        .kanban-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+        }
+
+        .kanban-card.stage-prospect::before { background: #a855f7; }
+        .kanban-card.stage-proposal::before { background: #f97316; }
+        .kanban-card.stage-negotiation::before { background: #ec4899; }
+        .kanban-card.stage-closed-won::before { background: #10b981; }
+        .kanban-card.stage-closed-lost::before { background: #f87171; }
+
+        .kanban-card:active {
+            cursor: grabbing;
+            transform: scale(0.97) rotate(-1deg);
+            opacity: 0.85;
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 20px rgba(148, 163, 184, 0.18);
+        }
+
+        .kanban-card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .kanban-card-client {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .kanban-card-value {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kanban-card-id {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* ── Forms ── */
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 12px 16px;
+            border: 1px solid var(--border-input);
+            border-radius: 12px;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: var(--bg-input);
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        /* ── Pastel Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--text-primary);
+            border: 1px solid var(--border-card);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            color: #fff;
+            box-shadow: 0 8px 16px -5px rgba(220, 38, 38, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* ✨ Pastel Gradient AI Button ✨ */
+        .btn-ai {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35);
+            font-weight: 800;
+            border: none;
+        }
+
+        .btn-ai:hover {
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            border-radius: 10px;
+        }
+
+        /* ── Search Bar ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-input);
+            border-radius: 14px;
+            padding: 2px 16px;
+            transition: var(--transition);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--accent-primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            padding: 12px 6px;
+        }
+
+        .search-bar input:focus {
+            box-shadow: none;
+            background: transparent;
+        }
+
+        .search-bar-icon {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* ── Pastel AI Summary Box ── */
+        .ai-box {
+            background: linear-gradient(135deg, rgba(243, 232, 255, 0.8) 0%, rgba(252, 231, 243, 0.8) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 18px;
+            padding: 24px;
+            margin-top: 24px;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            display: none;
+            animation: pulseGlowPastel 4s infinite ease-in-out, fadeIn 0.4s ease-out;
+            position: relative;
+        }
+
+        [data-theme="dark"] .ai-box {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.03) 0%, rgba(219, 39, 119, 0.03) 100%);
+        }
+
+        .ai-box.visible {
+            display: block;
+        }
+
+        .ai-box-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #7e22ce;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* ── Pastel AI Command Deck ── */
+        .ai-hub-deck {
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.7) 0%, rgba(243, 232, 255, 0.7) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+
+        [data-theme="dark"] .ai-hub-deck {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .ai-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .ai-hub-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 14px 16px;
+            text-align: left;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 4px 12px rgba(148, 163, 184, 0.08);
+        }
+
+        .ai-hub-btn:hover {
+            background: #f5f3ff;
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(148, 163, 184, 0.15);
+        }
+
+        .ai-hub-btn i {
+            color: var(--accent-primary);
+        }
+
+        .ai-hub-panel {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 16px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            border-left: 4px solid var(--accent-primary);
+            display: none;
+            box-shadow: 0 4px 15px rgba(148, 163, 184, 0.1);
+        }
+
+        /* ── Detail Grid ── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .detail-card-subset {
+            background: #f8fafc;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .detail-info-item {
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-info-item i {
+            color: var(--text-secondary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .quick-actions-flex {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* ── Empty states ── */
+        .empty {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .empty-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        /* ── Toast Notifications ── */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 15px 35px rgba(30, 41, 59, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .toast.error {
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        /* ── Loading Spinner ── */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: inline-block;
+        }
+
+        /* ── Mobile Header ── */
+        .mobile-header {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlowPastel {
+            0%, 100% { border-color: rgba(168, 85, 247, 0.25); box-shadow: 0 0 15px rgba(168, 85, 247, 0.05); }
+            50% { border-color: rgba(236, 72, 153, 0.4); box-shadow: 0 0 20px rgba(236, 72, 153, 0.1); }
+        }
+
+        @media (max-width: 992px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 16px 24px;
+                background: var(--bg-sidebar);
+                color: var(--text-primary);
+                z-index: 101;
+                border-bottom: 1px solid var(--border-card);
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .mobile-brand h1 {
+                font-family: var(--font-display);
+                font-size: 1.2rem;
+                font-weight: 800;
+            }
+
+            .mobile-menu-btn {
+                background: transparent;
+                border: none;
+                color: var(--text-primary);
+                cursor: pointer;
+                font-size: 1.4rem;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 68px;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                max-width: 280px;
+                transform: translateX(-100%);
+                box-shadow: 15px 0 35px rgba(0,0,0,0.1);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                padding: 32px 20px;
+            }
+            
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+            
+            .kanban-column {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <div class="mobile-brand">
+            <div class="sidebar-brand-icon" style="width:32px; height:32px; border-radius:8px;">
+                <i data-lucide="layers" style="width:16px; height:16px;"></i>
+            </div>
+            <h1>MiniCRM</h1>
+        </div>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i data-lucide="menu" id="menu-icon"></i>
+        </button>
+    </header>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">
+                    <i data-lucide="layers"></i>
+                </div>
+                <div>
+                    <h1>MiniCRM</h1>
+                    <p>Enterprise Platform</p>
+                </div>
+            </div>
+            
+            <nav class="nav-group">
+                <div class="nav-item active" data-target="dashboard">
+                    <span class="icon"><i data-lucide="bar-chart-3"></i></span> 
+                    Dashboard
+                </div>
+                <div class="nav-item" data-target="kanban">
+                    <span class="icon"><i data-lucide="layout-kanban"></i></span> 
+                    Kanban Board
+                </div>
+                <div class="nav-item" data-target="customers">
+                    <span class="icon"><i data-lucide="users"></i></span> 
+                    Customers
+                </div>
+                <div class="nav-item" data-target="add-customer">
+                    <span class="icon"><i data-lucide="user-plus"></i></span> 
+                    Add Customer
+                </div>
+                <div class="nav-item" data-target="deals">
+                    <span class="icon"><i data-lucide="briefcase"></i></span> 
+                    Deals
+                </div>
+                <div class="nav-item" data-target="log-interaction">
+                    <span class="icon"><i data-lucide="file-text"></i></span> 
+                    Log Interaction
+                </div>
+            </nav>
+
+            <!-- Theme Toggle Box -->
+            <div class="theme-toggle-box">
+                <span id="theme-toggle-label">Dark Mode</span>
+                <label class="theme-switch">
+                    <input type="checkbox" id="theme-checkbox" onchange="toggleTheme()">
+                    <span class="slider">
+                        <span class="slider-icons">
+                            <i data-lucide="sun" style="width:10px; height:10px;"></i>
+                            <i data-lucide="moon" style="width:10px; height:10px;"></i>
+                        </span>
+                    </span>
+                </label>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <!-- ── DASHBOARD ── -->
+            <section id="dashboard" class="section active">
+                <div class="page-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Enterprise sales funnel analytics at a glance</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="loadDashboard()">
+                        <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Refresh Feed
+                    </button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-content">
+                            <div class="label">Total Customers</div>
+                            <div class="value" id="stat-customers">—</div>
+                            <div class="sub">Registered accounts</div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="users" style="width:22px; height:22px;"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-content">
+                            <div class="label">Total Deal Value</div>
+                            <div class="value" id="stat-value">—</div>
+                            <div class="sub">Weighted pipeline</div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="indian-rupee" style="width:22px; height:22px;"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-content">
+                            <div class="label">Touchpoints Logged</div>
+                            <div class="value" id="stat-interactions">—</div>
+                            <div class="sub">Total calls & meetings</div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="message-square" style="width:22px; height:22px;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Funnel & Timeline Block -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; margin-bottom:28px;">
+                    <!-- Funnel Card -->
+                    <div class="card">
+                        <div class="card-header-flex">
+                            <h2><i data-lucide="filter" style="color:var(--accent-primary)"></i> Funnel Conversions</h2>
+                        </div>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:12px;">Cumulative values progressing towards conversion stage.</p>
+                        <div class="funnel-container" id="funnel-visualizer"></div>
+                    </div>
+
+                    <!-- Timeline Card -->
+                    <div class="card">
+                        <div class="card-header-flex">
+                            <h2><i data-lucide="activity" style="color:#8b5cf6"></i> Activity Operational Feed</h2>
+                        </div>
+                        <div class="timeline" id="recent-activity-timeline"></div>
+                    </div>
+                </div>
+
+                <!-- Stage Density table card -->
+                <div class="card">
+                    <div class="card-header-flex">
+                        <h2><i data-lucide="trending-up"></i> Pipeline density groups</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Stage</th>
+                                    <th>Deals Registered</th>
+                                    <th>Cumulative Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pipeline-table">
+                                <tr>
+                                    <td colspan="3" class="empty">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── KANBAN BOARD ── -->
+            <section id="kanban" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Pipeline Kanban</h1>
+                        <p>Track and drag deals across various sales pipeline stages</p>
+                    </div>
+                    <div style="display:flex; gap:12px;">
+                        <button class="btn btn-secondary" onclick="loadKanban()">
+                            <i data-lucide="rotate-cw"></i> Refresh Board
+                        </button>
+                        <button class="btn btn-primary" onclick="navigate('deals')">
+                            <i data-lucide="plus"></i> New Deal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Command Center Widget -->
+                <div class="ai-hub-deck">
+                    <h3 style="font-family:var(--font-display); font-size:1.05rem; font-weight:800; display:flex; align-items:center; gap:8px; color: var(--text-primary);">
+                        <i data-lucide="sparkles" style="color:#a855f7"></i> Neural Analytics Sales Command Hub
+                    </h3>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">Scan the active workspace databases for hot leads or relationship alerts.</p>
+                    <div class="ai-hub-grid">
+                        <button class="ai-hub-btn" onclick="runAIHubAction('hot')">
+                            <i data-lucide="flame"></i>
+                            <strong>Identify Hot Deals</strong>
+                            <span style="font-size:0.74rem; color:var(--text-muted)">High-value proposals & negotiations</span>
+                        </button>
+                        <button class="ai-hub-btn" onclick="runAIHubAction('stale')">
+                            <i data-lucide="phone-off"></i>
+                            <strong>Relationship Alerts</strong>
+                            <span style="font-size:0.74rem; color:var(--text-muted)">Contacts without activity logs</span>
+                        </button>
+                        <button class="ai-hub-btn" onclick="runAIHubAction('won-stats')">
+                            <i data-lucide="trophy"></i>
+                            <strong>Conversion Metrics</strong>
+                            <span style="font-size:0.74rem; color:var(--text-muted)">Overview of closed converted sales</span>
+                        </button>
+                    </div>
+                    <div class="ai-hub-panel" id="ai-hub-output-box"></div>
+                </div>
+
+                <!-- Kanban Columns Container -->
+                <div class="kanban-board" id="kanban-board-container">
+                    <!-- Column Prospect -->
+                    <div class="kanban-column" data-stage="Prospect" ondragover="allowDrop(event)" ondragleave="handleDragLeave(event)" ondrop="drop(event)">
+                        <div class="kanban-column-header">
+                            <div class="kanban-column-title">
+                                <i data-lucide="compass" style="color:#a855f7; width:16px; height:16px;"></i> Prospect
+                            </div>
+                            <div class="kanban-column-stats" id="stats-prospect">0 deals • ₹0</div>
+                        </div>
+                        <div class="kanban-card-list" id="list-prospect"></div>
+                    </div>
+                    
+                    <!-- Column Proposal -->
+                    <div class="kanban-column" data-stage="Proposal" ondragover="allowDrop(event)" ondragleave="handleDragLeave(event)" ondrop="drop(event)">
+                        <div class="kanban-column-header">
+                            <div class="kanban-column-title">
+                                <i data-lucide="file-text" style="color:#f97316; width:16px; height:16px;"></i> Proposal
+                            </div>
+                            <div class="kanban-column-stats" id="stats-proposal">0 deals • ₹0</div>
+                        </div>
+                        <div class="kanban-card-list" id="list-proposal"></div>
+                    </div>
+                    
+                    <!-- Column Negotiation -->
+                    <div class="kanban-column" data-stage="Negotiation" ondragover="allowDrop(event)" ondragleave="handleDragLeave(event)" ondrop="drop(event)">
+                        <div class="kanban-column-header">
+                            <div class="kanban-column-title">
+                                <i data-lucide="handshake" style="color:#ec4899; width:16px; height:16px;"></i> Negotiation
+                            </div>
+                            <div class="kanban-column-stats" id="stats-negotiation">0 deals • ₹0</div>
+                        </div>
+                        <div class="kanban-card-list" id="list-negotiation"></div>
+                    </div>
+                    
+                    <!-- Column Closed Won -->
+                    <div class="kanban-column" data-stage="Closed Won" ondragover="allowDrop(event)" ondragleave="handleDragLeave(event)" ondrop="drop(event)">
+                        <div class="kanban-column-header">
+                            <div class="kanban-column-title">
+                                <i data-lucide="check-circle" style="color:var(--success); width:16px; height:16px;"></i> Closed Won
+                            </div>
+                            <div class="kanban-column-stats" id="stats-closed-won">0 deals • ₹0</div>
+                        </div>
+                        <div class="kanban-card-list" id="list-closed-won"></div>
+                    </div>
+                    
+                    <!-- Column Closed Lost -->
+                    <div class="kanban-column" data-stage="Closed Lost" ondragover="allowDrop(event)" ondragleave="handleDragLeave(event)" ondrop="drop(event)">
+                        <div class="kanban-column-header">
+                            <div class="kanban-column-title">
+                                <i data-lucide="x-circle" style="color:var(--danger); width:16px; height:16px;"></i> Closed Lost
+                            </div>
+                            <div class="kanban-column-stats" id="stats-closed-lost">0 deals • ₹0</div>
+                        </div>
+                        <div class="kanban-card-list" id="list-closed-lost"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── CUSTOMERS ── -->
+            <section id="customers" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Customers</h1>
+                        <p>Configure relationships, analyze details & view intelligence summaries</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="navigate('add-customer')">
+                        <i data-lucide="plus"></i> Add Customer
+                    </button>
+                </div>
+
+                <!-- Customer search card -->
+                <div class="card">
+                    <div class="search-bar">
+                        <i data-lucide="search" class="search-bar-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search customer records..." oninput="searchCustomers()">
+                    </div>
+                    
+                    <!-- Grid of visual Pastel Cards -->
+                    <div class="customer-grid" id="customers-table">
+                        <div class="empty" style="grid-column: 1/-1;">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Detail Panel Drawer -->
+                <div class="card" id="customer-detail" style="display:none; border-left: 5px solid var(--accent-primary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h2 id="detail-name" style="font-size: 1.5rem; font-weight: 800;">Customer Detail</h2>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="btn btn-ai btn-sm" id="ai-summary-btn" onclick="getAISummary()">
+                                <i data-lucide="sparkles" style="width:14px; height:14px;"></i> AI Summary Insights
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="closeDetail()">
+                                <i data-lucide="x" style="width:14px; height:14px;"></i> Close Drawer
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-grid">
+                        <div class="detail-card-subset">
+                            <p style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:14px; text-transform:uppercase; letter-spacing:0.05em;">Contact Information</p>
+                            <div class="detail-info-item">
+                                <i data-lucide="mail"></i> <span id="detail-email"></span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i data-lucide="phone"></i> <span id="detail-phone"></span>
+                            </div>
+                            <div class="detail-info-item">
+                                <i data-lucide="building-2"></i> <span id="detail-company"></span>
+                            </div>
+                        </div>
+                        <div class="detail-card-subset" style="display:flex; flex-direction:column; justify-content:center;">
+                            <p style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:14px; text-transform:uppercase; letter-spacing:0.05em;">Quick Actions</p>
+                            <div class="quick-actions-flex">
+                                <button class="btn btn-primary btn-sm" onclick="openLogForCustomer()">
+                                    <i data-lucide="plus-circle" style="width:14px; height:14px;"></i> Log Touchpoint
+                                </button>
+                                <button class="btn btn-secondary btn-sm" onclick="openDealForCustomer()">
+                                    <i data-lucide="plus-circle" style="width:14px; height:14px;"></i> Add New Deal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soft Pastel glowing AI Summary box -->
+                    <div class="ai-box" id="ai-summary-box">
+                        <div class="ai-box-header">
+                            <i data-lucide="sparkles" style="width:16px; height:16px;"></i>
+                            <span>Active Neural CRM Analyst overview</span>
+                        </div>
+                        <p id="ai-summary-text" style="font-style: italic;"></p>
+                    </div>
+
+                    <!-- Interactions Block -->
+                    <div style="margin-top: 32px;">
+                        <h3 style="font-size: 0.95rem; font-weight:700; color:var(--text-secondary); margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                            <i data-lucide="history" style="width:16px; height:16px;"></i> Interaction Chronicles
+                        </h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mode</th>
+                                        <th>Chronicle Notes</th>
+                                        <th>Date Logged</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-interactions">
+                                    <tr>
+                                        <td colspan="3" class="empty">No interactions logged yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Deals Block -->
+                    <div style="margin-top: 32px;">
+                        <h3 style="font-size: 0.95rem; font-weight:700; color:var(--text-secondary); margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                            <i data-lucide="briefcase" style="width:16px; height:16px;"></i> Commercial Deals
+                        </h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Deal Identifier</th>
+                                        <th>Weighted Value</th>
+                                        <th>Current Stage</th>
+                                        <th style="text-align: right;">Transition Stage</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-deals">
+                                    <tr>
+                                        <td colspan="4" class="empty">No active deals found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── ADD CUSTOMER ── -->
+            <section id="add-customer" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Add Customer</h1>
+                        <p>Create a fresh relationship profile in the CRM</p>
+                    </div>
+                </div>
+                <div class="card" style="max-width: 700px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="new-name" placeholder="e.g., Rahul Sharma">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="new-email" placeholder="e.g., rahul@infosys.com">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="new-phone" placeholder="e.g., +91 98765 43210">
+                        </div>
+                        <div class="form-group">
+                            <label>Company / Organization</label>
+                            <input type="text" id="new-company" placeholder="e.g., Infosys Ltd">
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-primary" onclick="addCustomer()">
+                            <i data-lucide="user-check"></i> Add Customer Profile
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── DEALS ── -->
+            <section id="deals" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Deals</h1>
+                        <p>Launch and track potential sales pipelines</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="max-width: 700px;">
+                    <h2><i data-lucide="plus-circle" style="color:var(--accent-primary);"></i> Create New Deal</h2>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:24px;">Link a new commercial deal to a specific customer profile using their ID.</p>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Database ID</label>
+                            <input type="number" id="deal-customer-id" placeholder="Enter ID (e.g., 5)">
+                        </div>
+                        <div class="form-group">
+                            <label>Deal Identifier Title</label>
+                            <input type="text" id="deal-name" placeholder="e.g., Annual SaaS License">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Deal Value (₹)</label>
+                            <input type="number" id="deal-value" placeholder="e.g., 250000">
+                        </div>
+                        <div class="form-group">
+                            <label>Sales Pipeline Stage</label>
+                            <select id="deal-stage">
+                                <option>Prospect</option>
+                                <option>Proposal</option>
+                                <option>Negotiation</option>
+                                <option>Closed Won</option>
+                                <option>Closed Lost</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-primary" onclick="addDeal()">
+                            <i data-lucide="briefcase"></i> Create Pipeline Deal
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── LOG INTERACTION ── -->
+            <section id="log-interaction" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Log Interaction</h1>
+                        <p>Record a physical or digital touchpoint</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="max-width: 700px;">
+                    <h2><i data-lucide="edit-3" style="color:var(--accent-primary)"></i> Add Interaction Log</h2>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:24px;">Add a record of a call, email, or meeting to retain customer context.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Database ID</label>
+                            <input type="number" id="int-customer-id" placeholder="Enter ID (e.g., 3)">
+                        </div>
+                        <div class="form-group">
+                            <label>Touchpoint Type</label>
+                            <select id="int-type">
+                                <option>Call</option>
+                                <option>Email</option>
+                                <option>Meeting</option>
+                                <option>Demo</option>
+                                <option>Follow-up</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:24px;">
+                        <label>Touchpoint Meeting Notes</label>
+                        <textarea id="int-notes" rows="5" placeholder="Specify items discussed, client reactions, and potential next steps..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="logInteraction()">
+                        <i data-lucide="file-check"></i> Save Interaction Log
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification Block -->
+    <div class="toast" id="toast">
+        <i data-lucide="check" id="toast-icon"></i>
+        <span id="toast-message">Action successful!</span>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:5000';
+        let currentCustomerId = null;
+
+        // ── Navigation ──
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                navigate(item.dataset.target);
+                if (window.innerWidth <= 992) {
+                    document.getElementById('app-sidebar').classList.remove('open');
+                    document.getElementById('menu-icon').setAttribute('data-lucide', 'menu');
+                    lucide.createIcons();
+                }
+            });
+        });
+
+        function navigate(target) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            const navBtn = document.querySelector(`[data-target="${target}"]`);
+            if (navBtn) navBtn.classList.add('active');
+            
+            const sec = document.getElementById(target);
+            if (sec) sec.classList.add('active');
+            
+            if (target === 'dashboard') loadDashboard();
+            if (target === 'kanban') loadKanban();
+            if (target === 'customers') loadCustomers();
+            
+            lucide.createIcons();
+        }
+
+        // ── Mobile Sidebar Toggle ──
+        function toggleSidebar() {
+            const sb = document.getElementById('app-sidebar');
+            const icon = document.getElementById('menu-icon');
+            const isOpen = sb.classList.toggle('open');
+            
+            if (isOpen) {
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        // ── Theme Switching System (Light theme default) ──
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const checkbox = document.getElementById('theme-checkbox');
+            const label = document.getElementById('theme-toggle-label');
+            if (checkbox) {
+                checkbox.checked = (savedTheme === 'dark');
+            }
+            if (label) {
+                label.textContent = savedTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+        initTheme();
+
+        function toggleTheme() {
+            const checkbox = document.getElementById('theme-checkbox');
+            const label = document.getElementById('theme-toggle-label');
+            let targetTheme = 'light';
+            
+            if (checkbox.checked) {
+                targetTheme = 'dark';
+            }
+            
+            document.documentElement.setAttribute('data-theme', targetTheme);
+            localStorage.setItem('theme', targetTheme);
+            if (label) {
+                label.textContent = targetTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+        }
+
+        // ── Toast Notifications ──
+        function toast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            const text = document.getElementById('toast-message');
+            const icon = document.getElementById('toast-icon');
+            
+            text.textContent = msg;
+            t.className = `toast ${type} show`;
+            
+            if (type === 'success') {
+                icon.setAttribute('data-lucide', 'check-circle');
+            } else {
+                icon.setAttribute('data-lucide', 'alert-triangle');
+            }
+            
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                t.classList.remove('show');
+            }, 3500);
+        }
+
+        // ── Color Badge Formatter ──
+        function stageBadge(stage) {
+            const map = {
+                'Prospect': 'prospect', 
+                'Proposal': 'proposal',
+                'Negotiation': 'negotiation', 
+                'Closed Won': 'won', 
+                'Closed Lost': 'lost'
+            };
+            return `<span class="badge badge-${map[stage] || 'prospect'}">${stage}</span>`;
+        }
+
+        // ── Initials Avatar Generator (Soft Pastel Palettes) ──
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+        }
+
+        function getAvatarBg(name) {
+            const gradients = [
+                'linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 100%)',
+                'linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%)',
+                'linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)',
+                'linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%)',
+                'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)',
+                'linear-gradient(135deg, #e9d5ff 0%, #c084fc 100%)'
+            ];
+            const hash = name.charCodeAt(0) % gradients.length;
+            return gradients[hash];
+        }
+
+        // ── Animated Number displays ──
+        function animateNumber(id, endValue, prefix = '', suffix = '') {
+            const el = document.getElementById(id);
+            if (!el) return;
+            
+            let cleanValue = typeof endValue === 'string' 
+                ? parseFloat(endValue.replace(/[^\d.]/g, '')) 
+                : endValue;
+            
+            if (isNaN(cleanValue)) {
+                el.textContent = endValue;
+                return;
+            }
+            
+            const duration = 800;
+            const start = 0;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = progress * (2 - progress);
+                const current = start + easeProgress * (cleanValue - start);
+                
+                if (prefix === '₹') {
+                    el.textContent = `${prefix}${Math.round(current).toLocaleString('en-IN')}`;
+                } else {
+                    el.textContent = `${prefix}${Math.round(current)}${suffix}`;
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    el.textContent = endValue;
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // ── Dashboard ──
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API}/dashboard`);
+                const d = await res.json();
+                
+                animateNumber('stat-customers', d.total_customers);
+                animateNumber('stat-value', `₹${Number(d.total_deal_value).toLocaleString('en-IN')}`, '₹');
+                animateNumber('stat-interactions', d.total_interactions);
+
+                const stages = ['Prospect', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+                const funnelContainer = document.getElementById('funnel-visualizer');
+                
+                const valMap = {};
+                stages.forEach(st => valMap[st] = { count: 0, val: 0 });
+                
+                let maxVal = 1;
+                if (d.deals_by_stage && d.deals_by_stage.length) {
+                    d.deals_by_stage.forEach(s => {
+                        valMap[s.stage] = { count: s.count, val: s.total_value };
+                    });
+                    maxVal = Math.max(...d.deals_by_stage.map(s => s.total_value), 1);
+                }
+
+                funnelContainer.innerHTML = stages.map(st => {
+                    const stageData = valMap[st];
+                    const pct = maxVal > 1 ? (stageData.val / maxVal) * 100 : 0;
+                    const stageClass = `stage-${st.toLowerCase().replace(' ', '-')}`;
+                    return `<div class="funnel-stage">
+                        <div class="funnel-stage-bg ${stageClass}" style="width: ${Math.max(pct, 5)}%"></div>
+                        <div class="funnel-stage-text">
+                            <span style="display:flex; align-items:center; gap:8px;">${stageBadge(st)}</span>
+                            <span style="display:flex; align-items:center; gap:12px;">
+                                <span class="funnel-pill">${stageData.count} ${stageData.count === 1 ? 'deal' : 'deals'}</span>
+                                <span style="font-weight:800; font-size:0.95rem;">₹${Number(stageData.val).toLocaleString('en-IN')}</span>
+                            </span>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                const timeline = document.getElementById('recent-activity-timeline');
+                if (d.recent_interactions && d.recent_interactions.length) {
+                    timeline.innerHTML = d.recent_interactions.map(i => {
+                        let icon = 'message-square';
+                        if (i.type.toLowerCase() === 'call') icon = 'phone';
+                        if (i.type.toLowerCase() === 'email') icon = 'mail';
+                        if (i.type.toLowerCase() === 'meeting') icon = 'users';
+                        if (i.type.toLowerCase() === 'demo') icon = 'presentation';
+                        
+                        return `<div class="timeline-item">
+                            <div class="timeline-icon">
+                                <i data-lucide="${icon}" style="width:12px; height:12px;"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <span class="timeline-title">${i.customer_name}</span>
+                                    <span class="timeline-time">${i.date.slice(0, 10)}</span>
+                                </div>
+                                <div class="timeline-desc">
+                                    <span class="badge" style="padding:2px 8px; font-size:0.68rem; margin-right:6px; background:#f1f5f9; color:var(--text-secondary); border-color:#e2e8f0;">${i.type}</span>
+                                    ${i.notes || 'Logged touchpoint'}
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                } else {
+                    timeline.innerHTML = `<div class="empty">
+                        <div class="empty-icon"><i data-lucide="clipboard-list"></i></div>
+                        No active logs registered
+                    </div>`;
+                }
+
+                const pipeline = document.getElementById('pipeline-table');
+                if (d.deals_by_stage && d.deals_by_stage.length) {
+                    const maxVal = Math.max(...d.deals_by_stage.map(s => s.total_value), 1);
+                    pipeline.innerHTML = d.deals_by_stage.map(s => {
+                        const pct = (s.total_value / maxVal) * 100;
+                        const barClass = `bar-${s.stage.toLowerCase().replace(' ', '-')}`;
+                        return `<tr>
+                            <td>${stageBadge(s.stage)}</td>
+                            <td><span class="value-badge">${s.count} ${s.count === 1 ? 'deal' : 'deals'}</span></td>
+                            <td style="width: 50%;">
+                                <div style="display:flex; flex-direction:column; gap:4px;">
+                                    <span style="font-weight:700;">₹${Number(s.total_value).toLocaleString('en-IN')}</span>
+                                    <div class="pipeline-progress-bg">
+                                        <div class="pipeline-progress-bar ${barClass}" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                } else {
+                    pipeline.innerHTML = `<tr><td colspan="3" class="empty">
+                        <div class="empty-icon"><i data-lucide="inbox"></i></div>
+                        No pipeline deals recorded
+                    </td></tr>`;
+                }
+                lucide.createIcons();
+            } catch (e) {
+                toast('Could not connect to database backend APIs', 'error');
+            }
+        }
+
+        // ── Kanban Board Drag & Drop ──
+        let draggedCardId = null;
+
+        async function loadKanban() {
+            try {
+                const res = await fetch(`${API}/deals`);
+                const deals = await res.json();
+                
+                const stages = ['Prospect', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+                const groups = {};
+                stages.forEach(st => groups[st] = []);
+                
+                deals.forEach(d => {
+                    if (groups[d.stage]) {
+                        groups[d.stage].push(d);
+                    }
+                });
+
+                stages.forEach(st => {
+                    const colList = document.getElementById(`list-${st.toLowerCase().replace(' ', '-')}`);
+                    const colStats = document.getElementById(`stats-${st.toLowerCase().replace(' ', '-')}`);
+                    const stageDeals = groups[st];
+                    
+                    const totalVal = stageDeals.reduce((acc, d) => acc + d.value, 0);
+                    colStats.textContent = `${stageDeals.length} ${stageDeals.length === 1 ? 'deal' : 'deals'} • ₹${Number(totalVal).toLocaleString('en-IN')}`;
+                    
+                    if (stageDeals.length) {
+                        colList.innerHTML = stageDeals.map(d => {
+                            const stageClass = `stage-${d.stage.toLowerCase().replace(' ', '-')}`;
+                            return `<div class="kanban-card ${stageClass}" draggable="true" id="deal-card-${d.id}" ondragstart="drag(event)" data-deal-id="${d.id}">
+                                <div class="kanban-card-title">${d.deal_name}</div>
+                                <div class="kanban-card-client">
+                                    <i data-lucide="user" style="width:12px; height:12px;"></i>
+                                    <span>${d.customer_name}</span>
+                                </div>
+                                <div class="kanban-card-value">
+                                    <span>₹${Number(d.value).toLocaleString('en-IN')}</span>
+                                    <span class="kanban-card-id">#${d.id}</span>
+                                </div>
+                            </div>`;
+                        }).join('');
+                    } else {
+                        colList.innerHTML = `<div style="text-align:center; padding:28px 12px; color:var(--text-muted); font-size:0.78rem; border: 1px dashed var(--border-card); border-radius:12px; background:#ffffff;">
+                            Empty Stage
+                        </div>`;
+                    }
+                });
+                lucide.createIcons();
+            } catch (e) {
+                toast('Error reading Kanban deal columns', 'error');
+            }
+        }
+
+        function drag(ev) {
+            draggedCardId = ev.target.dataset.dealId;
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const col = ev.currentTarget;
+            col.classList.add('drag-over');
+        }
+
+        function handleDragLeave(ev) {
+            const col = ev.currentTarget;
+            col.classList.remove('drag-over');
+        }
+
+        async function drop(ev) {
+            ev.preventDefault();
+            const col = ev.currentTarget;
+            col.classList.remove('drag-over');
+            
+            const targetStage = col.dataset.stage;
+            if (draggedCardId && targetStage) {
+                toast(`Synchronizing deal stage transition...`);
+                await updateDealStageSilent(draggedCardId, targetStage);
+                loadKanban();
+            }
+        }
+
+        async function updateDealStageSilent(dealId, stage) {
+            try {
+                await fetch(`${API}/deals/${dealId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stage })
+                });
+                toast(`Pipeline deal synchronized to: ${stage}!`);
+            } catch (e) {
+                toast('Failed to save pipeline modifications', 'error');
+            }
+        }
+
+        // ── AI Sales Command Center ──
+        async function runAIHubAction(action) {
+            const box = document.getElementById('ai-hub-output-box');
+            box.style.display = 'block';
+            box.innerHTML = '<span class="spinner"></span> Fetching spatial CRM intelligence network...';
+            
+            try {
+                if (action === 'hot') {
+                    const res = await fetch(`${API}/deals`);
+                    const deals = await res.json();
+                    const hot = deals.filter(d => (d.stage === 'Negotiation' || d.stage === 'Proposal') && d.value >= 100000);
+                    
+                    if (hot.length) {
+                        box.innerHTML = `<div style="font-weight:700; color:#059669; margin-bottom:10px;">🔥 LEADS DETECTED (${hot.length})</div>
+                        <ul style="list-style:none; padding-left:0; display:flex; flex-direction:column; gap:8px;">
+                            ${hot.map(d => `<li style="background:#f8fafc; border: 1px solid var(--border-card); padding:12px 16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="font-weight:700; font-size:0.9rem;">${d.deal_name}</div>
+                                    <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">Client: ${d.customer_name} • ${d.customer_company || 'Independent'}</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="color:var(--text-primary); font-weight:800;">₹${Number(d.value).toLocaleString('en-IN')}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Stage: ${d.stage}</div>
+                                </div>
+                            </li>`).join('')}
+                        </ul>`;
+                    } else {
+                        box.innerHTML = '<div style="color:var(--text-secondary)">No high-value deals (₹1L+) are currently in Proposal or Negotiation stages.</div>';
+                    }
+                } 
+                else if (action === 'stale') {
+                    const custRes = await fetch(`${API}/customers`);
+                    const customers = await custRes.json();
+                    
+                    const dashRes = await fetch(`${API}/dashboard`);
+                    const dashData = await dashRes.json();
+                    
+                    const activeIds = new Set(dashData.recent_interactions.map(i => i.customer_id));
+                    const stale = customers.filter(c => !activeIds.has(c.id));
+                    
+                    if (stale.length) {
+                        box.innerHTML = `<div style="font-weight:700; color:#dc2626; margin-bottom:10px;">⚠️ STALE RELATIONSHIP ALERTS (${stale.length} Profiles)</div>
+                        <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:12px;">These accounts have no recorded touchpoint history logged in this active pipeline timeline.</p>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+                            ${stale.slice(0, 6).map(c => `<div style="background:#f8fafc; border: 1px solid var(--border-card); padding:12px 14px; border-radius:12px;">
+                                <div style="font-weight:700; font-size:0.9rem;">${c.name}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${c.company || 'Private Client'}</div>
+                                <div style="font-size:0.75rem; color:var(--accent-primary); margin-top:8px; cursor:pointer; font-weight:700;" onclick="viewCustomer(${c.id}); navigate('customers');">View Profile Details →</div>
+                            </div>`).join('')}
+                        </div>`;
+                    } else {
+                        box.innerHTML = '<div style="color:var(--success); font-weight:700;">Perfect database health! All customer accounts have active touchpoint logs.</div>';
+                    }
+                }
+                else if (action === 'won-stats') {
+                    const res = await fetch(`${API}/deals`);
+                    const deals = await res.json();
+                    const won = deals.filter(d => d.stage === 'Closed Won');
+                    const totalWonVal = won.reduce((acc, d) => acc + d.value, 0);
+                    
+                    box.innerHTML = `<div style="font-weight:700; color:var(--accent-primary); margin-bottom:10px;">🏆 CONVERTED PIPELINE STATUS</div>
+                    <div style="display:flex; gap:16px; align-items:center; margin-top:10px;">
+                        <div style="background:#f8fafc; border:1px solid var(--border-card); padding:16px 24px; border-radius:14px; flex:1;">
+                            <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Converted Deals</div>
+                            <div style="font-size:1.8rem; font-weight:800; color:var(--text-primary); margin-top:4px;">${won.length}</div>
+                        </div>
+                        <div style="background:#f8fafc; border:1px solid var(--border-card); padding:16px 24px; border-radius:14px; flex:1;">
+                            <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Cumulative Value Converted</div>
+                            <div style="font-size:1.8rem; font-weight:800; color:var(--success); margin-top:4px;">₹${Number(totalWonVal).toLocaleString('en-IN')}</div>
+                        </div>
+                    </div>`;
+                }
+            } catch (e) {
+                box.innerHTML = '<div style="color:var(--danger)">Error connecting to Sales Command Network.</div>';
+            }
+        }
+
+        // ── Customers ──
+        async function loadCustomers(query = '') {
+            try {
+                const url = query ? `${API}/customers?q=${encodeURIComponent(query)}` : `${API}/customers`;
+                const res = await fetch(url);
+                const customers = await res.json();
+                const grid = document.getElementById('customers-table');
+                
+                if (customers.length) {
+                    grid.innerHTML = customers.map(c => `
+                        <div class="customer-item-card">
+                            <div class="customer-item-top">
+                                <div class="avatar-col">
+                                    <div class="avatar-box" style="background:${getAvatarBg(c.name)}">
+                                        ${getInitials(c.name)}
+                                    </div>
+                                    <div class="name-box">
+                                        <h3>${c.name}</h3>
+                                        <p><i data-lucide="building-2" style="width:12px; height:12px;"></i> ${c.company || 'Private Client'}</p>
+                                    </div>
+                                </div>
+                                <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">#${c.id}</span>
+                            </div>
+                            
+                            <div class="customer-item-middle">
+                                <div class="customer-item-info">
+                                    <i data-lucide="mail"></i>
+                                    <span>${c.email}</span>
+                                </div>
+                                <div class="customer-item-info">
+                                    <i data-lucide="phone"></i>
+                                    <span>${c.phone || 'Not provided'}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="customer-item-bottom">
+                                <button class="btn btn-sm btn-secondary" onclick="viewCustomer(${c.id})">
+                                    <i data-lucide="eye" style="width:12px; height:12px;"></i> View Details
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteCustomer(${c.id}, '${c.name.replace(/'/g, "\\'")}')">
+                                    <i data-lucide="trash-2" style="width:12px; height:12px;"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = `<div class="empty" style="grid-column: 1/-1;">
+                        <div class="empty-icon"><i data-lucide="users-2"></i></div>
+                        No customer profiles located
+                    </div>`;
+                }
+                lucide.createIcons();
+            } catch (e) {
+                toast('Error reading customer database profile groups', 'error');
+            }
+        }
+
+        let searchTimeout;
+        function searchCustomers() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => loadCustomers(document.getElementById('search-input').value), 300);
+        }
+
+        async function viewCustomer(id) {
+            try {
+                currentCustomerId = id;
+                const res = await fetch(`${API}/customers/${id}`);
+                const d = await res.json();
+                const c = d.customer;
+
+                document.getElementById('detail-name').innerHTML = `
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="avatar-box" style="background:${getAvatarBg(c.name)}; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:#1e293b; font-weight:800;">${getInitials(c.name)}</div>
+                        <div>
+                            <div>${c.name}</div>
+                            <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted); margin-top:2px;">Profile database ID: #${c.id}</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('detail-email').textContent = c.email;
+                document.getElementById('detail-phone').textContent = c.phone || 'Not provided';
+                document.getElementById('detail-company').textContent = c.company || 'Not provided';
+
+                const ints = document.getElementById('detail-interactions');
+                if (d.interactions && d.interactions.length) {
+                    ints.innerHTML = d.interactions.map(i => `<tr>
+                        <td><span class="badge" style="background:#f1f5f9; color:var(--text-secondary); border-color:#e2e8f0;">${i.type}</span></td>
+                        <td style="color:var(--text-secondary); font-weight: 500;">${i.notes || '—'}</td>
+                        <td style="color:var(--text-muted); font-size:0.8rem">${i.date.slice(0, 10)}</td>
+                    </tr>`).join('');
+                } else {
+                    ints.innerHTML = `<tr><td colspan="3" class="empty">
+                        <div class="empty-icon" style="font-size:1.3rem;"><i data-lucide="message-square"></i></div>
+                        No historical touchpoints logged
+                    </td></tr>`;
+                }
+
+                const deals = document.getElementById('detail-deals');
+                if (d.deals && d.deals.length) {
+                    deals.innerHTML = d.deals.map(dl => `<tr>
+                        <td><strong>${dl.deal_name}</strong></td>
+                        <td><span style="font-weight:700; color:var(--text-primary);">₹${Number(dl.value).toLocaleString('en-IN')}</span></td>
+                        <td>${stageBadge(dl.stage)}</td>
+                        <td style="text-align: right;">
+                            <select onchange="updateDealStage(${dl.id}, this.value)" style="padding:6px 12px; font-size:0.8rem; width:auto; border-radius:8px;">
+                                ${['Prospect', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost']
+                                    .map(s => `<option ${s === dl.stage ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </td>
+                    </tr>`).join('');
+                } else {
+                    deals.innerHTML = `<tr><td colspan="4" class="empty">
+                        <div class="empty-icon" style="font-size:1.3rem;"><i data-lucide="briefcase"></i></div>
+                        No active commercial deals logged to profile
+                    </td></tr>`;
+                }
+
+                document.getElementById('ai-summary-box').classList.remove('visible');
+                document.getElementById('customer-detail').style.display = 'block';
+                document.getElementById('customer-detail').scrollIntoView({ behavior: 'smooth' });
+                lucide.createIcons();
+            } catch (e) {
+                toast('Error displaying customer profile details drawer', 'error');
+            }
+        }
+
+        function closeDetail() {
+            document.getElementById('customer-detail').style.display = 'none';
+            currentCustomerId = null;
+        }
+
+        async function deleteCustomer(id, name) {
+            if (!confirm(`Confirm absolute deletion of customer profile ${name} and related transaction logs?`)) return;
+            try {
+                await fetch(`${API}/customers/${id}`, { method: 'DELETE' });
+                toast(`Customer profile ${name} deleted successfully`);
+                loadCustomers();
+                closeDetail();
+            } catch (e) {
+                toast('Could not delete customer records', 'error');
+            }
+        }
+
+        // ── Add Customer ──
+        async function addCustomer() {
+            const name = document.getElementById('new-name').value.trim();
+            const email = document.getElementById('new-email').value.trim();
+            const phone = document.getElementById('new-phone').value.trim();
+            const company = document.getElementById('new-company').value.trim();
+            
+            if (!name || !email) { 
+                toast('Name and email are mandatory parameters', 'error'); 
+                return; 
+            }
+            
+            try {
+                const res = await fetch(`${API}/customers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, company })
+                });
+                const d = await res.json();
+                if (d.error) { 
+                    toast(d.error, 'error'); 
+                    return; 
+                }
+                toast(`Customer profile for ${name} added successfully`);
+                ['new-name', 'new-email', 'new-phone', 'new-company'].forEach(id => document.getElementById(id).value = '');
+                navigate('customers');
+            } catch (e) {
+                toast('Could not save customer details to server', 'error');
+            }
+        }
+
+        // ── Log Interaction ──
+        async function logInteraction() {
+            const customer_id = document.getElementById('int-customer-id').value;
+            const type = document.getElementById('int-type').value;
+            const notes = document.getElementById('int-notes').value.trim();
+            
+            if (!customer_id) { 
+                toast('Please state a valid customer database ID', 'error'); 
+                return; 
+            }
+            
+            try {
+                const res = await fetch(`${API}/interactions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_id: parseInt(customer_id), type, notes })
+                });
+                const d = await res.json();
+                if (d.error) { 
+                    toast(d.error, 'error'); 
+                    return; 
+                }
+                toast('New customer interaction logged successfully');
+                document.getElementById('int-customer-id').value = '';
+                document.getElementById('int-notes').value = '';
+                navigate('dashboard');
+            } catch (e) {
+                toast('Could not save interaction records', 'error');
+            }
+        }
+
+        // ── Add Deal ──
+        async function addDeal() {
+            const customer_id = document.getElementById('deal-customer-id').value;
+            const deal_name = document.getElementById('deal-name').value.trim();
+            const value = document.getElementById('deal-value').value;
+            const stage = document.getElementById('deal-stage').value;
+            
+            if (!customer_id || !deal_name) { 
+                toast('Customer ID and deal name are mandatory', 'error'); 
+                return; 
+            }
+            
+            try {
+                const res = await fetch(`${API}/deals`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_id: parseInt(customer_id), deal_name, value: parseFloat(value || 0), stage })
+                });
+                const d = await res.json();
+                if (d.error) { 
+                    toast(d.error, 'error'); 
+                    return; 
+                }
+                toast('Sales pipeline deal registered successfully');
+                ['deal-customer-id', 'deal-name', 'deal-value'].forEach(id => document.getElementById(id).value = '');
+                navigate('kanban');
+            } catch (e) {
+                toast('Could not save pipeline deal details', 'error');
+            }
+        }
+
+        // ── Update Deal Stage ──
+        async function updateDealStage(dealId, stage) {
+            try {
+                const res = await fetch(`${API}/deals/${dealId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stage })
+                });
+                const d = await res.json();
+                if (d.error) {
+                    toast(d.error, 'error');
+                    return;
+                }
+                toast(`Deal stage shifted to: ${stage}`);
+                loadDashboard();
+            } catch (e) {
+                toast('Could not write pipeline stage shift', 'error');
+            }
+        }
+
+        // ── AI Summary Analyst ──
+        async function getAISummary() {
+            if (!currentCustomerId) return;
+            const btn = document.getElementById('ai-summary-btn');
+            const originalHtml = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="spinner"></span> Analysing...';
+            btn.disabled = true;
+            
+            try {
+                const res = await fetch(`${API}/customers/${currentCustomerId}/summary`);
+                const d = await res.json();
+                
+                if (d.error) {
+                    document.getElementById('ai-summary-text').textContent = d.error;
+                } else {
+                    document.getElementById('ai-summary-text').textContent = d.ai_summary || 'Analysis content unavailable';
+                }
+                
+                document.getElementById('ai-summary-box').classList.add('visible');
+                toast('AI relationship overview generated successfully!');
+            } catch (e) {
+                toast('Groq AI API is currently offline', 'error');
+                document.getElementById('ai-summary-text').textContent = 'AI Service unreachable — check server configs.';
+                document.getElementById('ai-summary-box').classList.add('visible');
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        // ── Quick panel helpers ──
+        function openLogForCustomer() {
+            document.getElementById('int-customer-id').value = currentCustomerId;
+            navigate('log-interaction');
+        }
+        function openDealForCustomer() {
+            document.getElementById('deal-customer-id').value = currentCustomerId;
+            navigate('deals');
+        }
+
+        // ── Initialize App ──
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+
+</html>
